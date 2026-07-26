@@ -50,7 +50,7 @@ fx:
 ```bash
 ./mvnw spring-boot:run
 ```
-The backend API will be available at `http://localhost:8080`.
+
 
 ### 4. Start the Frontend (Angular)
 ```bash
@@ -58,7 +58,6 @@ cd frontend
 npm install
 npm start
 ```
-The frontend UI will be available at `http://localhost:4200`.
 
 ## 📡 API Endpoints Overview
 The application exposes several RESTful endpoints:
