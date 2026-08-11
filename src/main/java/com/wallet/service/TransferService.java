@@ -14,7 +14,8 @@ import com.wallet.repository.TransactionRepository;
 import com.wallet.repository.UserRepository;
 import com.wallet.repository.WalletRepository;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.core.KafkaTemplate;
+import com.wallet.config.RabbitMQConfig;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -30,15 +31,15 @@ public class TransferService {
     private final UserRepository userRepo;
     private final SmartFxRouter fxRouter;
     private final FraudScoringEngine fraudEngine;
-    private final KafkaTemplate<String, TransactionEvent> kafkaTemplate;
+    private final RabbitTemplate rabbitTemplate;
 
-    public TransferService(WalletRepository walletRepo, TransactionRepository txRepo, UserRepository userRepo, SmartFxRouter fxRouter, FraudScoringEngine fraudEngine, KafkaTemplate<String, TransactionEvent> kafkaTemplate) {
+    public TransferService(WalletRepository walletRepo, TransactionRepository txRepo, UserRepository userRepo, SmartFxRouter fxRouter, FraudScoringEngine fraudEngine, RabbitTemplate rabbitTemplate) {
         this.walletRepo = walletRepo;
         this.txRepo = txRepo;
         this.userRepo = userRepo;
         this.fxRouter = fxRouter;
         this.fraudEngine = fraudEngine;
-        this.kafkaTemplate = kafkaTemplate;
+        this.rabbitTemplate = rabbitTemplate;
     }
 
     @Transactional
@@ -103,9 +104,9 @@ public class TransferService {
         // 7. Events
         try {
             TransactionEvent event = TransactionEvent.from(tx, userId, email, quote.getSavings());
-            kafkaTemplate.send("transaction-events", event);
+            rabbitTemplate.convertAndSend(RabbitMQConfig.EXCHANGE_NAME, "transaction.event.completed", event);
         } catch (Exception e) {
-            log.error("Failed to send transaction event to Kafka. Transfer succeeded but email receipt may be delayed.", e);
+            log.error("Failed to send transaction event to RabbitMQ. Transfer succeeded but email receipt may be delayed.", e);
         }
 
         return TransactionResponse.from(tx, quote.getSavings());

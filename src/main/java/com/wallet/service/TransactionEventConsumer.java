@@ -1,9 +1,10 @@
 package com.wallet.service;
 
 import com.wallet.event.TransactionEvent;
-import lombok.RequiredArgsConstructor;
+
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import com.wallet.config.RabbitMQConfig;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -16,7 +17,7 @@ public class TransactionEventConsumer {
         this.emailService = emailService;
     }
 
-    @KafkaListener(topics = "transaction-events", groupId = "email-receipt-group")
+    @RabbitListener(queues = RabbitMQConfig.EMAIL_RECEIPT_QUEUE)
     public void consumeTransactionEvent(TransactionEvent event) {
         log.info("Consumed transaction event for email receipt: TX ID {}", event.getTransactionId());
         

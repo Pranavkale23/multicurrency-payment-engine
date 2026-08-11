@@ -11,7 +11,8 @@ import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
-import org.springframework.kafka.annotation.KafkaListener;
+import org.springframework.amqp.rabbit.annotation.RabbitListener;
+import com.wallet.config.RabbitMQConfig;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
@@ -37,7 +38,7 @@ public class WebhookDeliveryService {
         this.objectMapper = objectMapper;
     }
 
-    @KafkaListener(topics = "transaction-events", groupId = "webhook-group")
+    @RabbitListener(queues = RabbitMQConfig.WEBHOOK_QUEUE)
     public void onTransactionEvent(TransactionEvent event) {
         log.info("Received transaction event for webhook processing: {}", event.getTransactionId());
         

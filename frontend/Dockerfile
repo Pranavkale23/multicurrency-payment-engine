@@ -12,7 +12,7 @@ FROM nginx:alpine
 RUN rm -rf /usr/share/nginx/html/*
 
 # Copy the built application from the build stage
-COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
+COPY --from=build /app/dist/fxvault/browser /usr/share/nginx/html
 
 # Copy our custom nginx configuration
 COPY nginx.conf /etc/nginx/conf.d/default.conf
